@@ -92,7 +92,7 @@ private fun ZanimeApp(hasInternet: () -> Boolean) {
         }
     }
 
-    LaunchedEffect(Unit) { delay(180); checkBackend() }
+    LaunchedEffect(Unit) { delay(950); checkBackend() }
     LaunchedEffect(retry) { if (retry > 0) checkBackend() }
 
     MaterialTheme(colorScheme = darkColorScheme(background = Ink, surface = Color(0xFF171620), primary = Violet)) {
