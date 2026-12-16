@@ -1,0 +1,41 @@
+name: Zanime Android CI
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, milestone/real-foundation]
+    paths: ["android/**", "*.gradle.kts", "gradle.properties", ".github/workflows/android.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["android/**", "*.gradle.kts", "gradle.properties", ".github/workflows/android.yml"]
+permissions:
+  contents: read
+jobs:
+  debug-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: |\n            platform-tools\n            platforms;android-37\n            build-tools;36.0.0
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.6.0"
+      - name: Build debug APK
+        env:
+          HEALTH_URL: ${{ vars.ZANIME_BACKEND_HEALTH_URL }}
+        run: |
+          if [ -n "$HEALTH_URL" ]; then
+            gradle :android:assembleDebug -PbackendHealthUrl="$HEALTH_URL"
+          else
+            gradle :android:assembleDebug
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zanime-debug-apk
+          path: android/build/outputs/apk/debug/android-debug.apk
+          if-no-files-found: error
+          retention-days: 14
